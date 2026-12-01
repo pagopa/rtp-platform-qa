@@ -460,7 +460,7 @@ rtp-platform-qa/
 │   ├── RTP_process_sender.py
 │   ├── RTP_send_api.py
 │   ├── service_registry_payee_registry_api.py
-│   ├── servise_registry_service_providers_api.py
+│   ├── rtp_service_providers_api.py
 │   └── utils/
 │       ├── api_version.py
 │       ├── endpoints.py
