@@ -1,0 +1,1176 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","386","Retrieving activation with malformed payer id returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"
+DS_05 ACTC callback sent with the Version header must be rejected with 400.
+The RTP must remain in SENT (transition to ACCEPTED must not happen).
+
+Flow:
+1. Activate payer and send an RTP → resource_id
+2. Build a valid DS_05 ACTC payload referencing the RTP
+3. POST to callback endpoint WITH Version header
+4. Verify 400 is returned with the expected error body
+5. Verify RTP status is still SENT
+","2545","DS_05 ACTC callback with Version header returns 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","386","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","3891","An AEXR cancel status update conflicts with a CANCELLED_REJECTED RTP","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE","1245","A DELETE message after CREATE INVALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Reject a message whose target URI cannot be canonicalized.","0","test_verify_srtp_message_rejects_an_invalid_target_uri[/callback]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"
+Given a debtor is activated with the mock fiscal code that makes the debtor
+service provider mock reply with a server error, when a GPD message (CREATE)
+is sent via POST /gpd/message, then the rtp-sender fails to deliver the RTP
+and records an ERROR_SEND_RTP event (RTP status becomes ERROR_SEND). RTPs in
+ERROR_SEND status are purged from both Cosmos and ADX, so querying by
+noticeNumber returns an empty list. When the payee then queries the
+delivery-status endpoint with the matching noticeNumber and payeeId, the
+response must still be HTTP 200 with status=PD_RTP_NOT_DELIVERED and
+processingDate absent or null.
+","7976","RTP with ERROR_SEND_RTP event → PD_RTP_NOT_DELIVERED","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get_delivery_status","",""
+"","4811","An invalid status transition is rejected","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","383","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"EPC returns 503 Service Unavailable with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","9672","Sending an RTP - EPC v4 mock unhappy path scenario: epc_503","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","1621","An RTP callback is received with invalid status","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API after a CREATE","1250","An UPDATE message with status INVALID after CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"EPC returns 504 Gateway Timeout with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","8024","Sending an RTP - EPC v4 mock unhappy path scenario: epc_504","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","386","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"
+Test RFC callback DS12P with INVALID status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2247","An RFC callback DS12P INVALID is rejected with 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"EPC returns 500 Internal Server Error with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","1357","Sending an RTP - EPC v4 mock unhappy path scenario: epc_500","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"`Sts.Conf = ""RJCR""` with an extra field not declared in the OpenAPI spec: the unknown field is ignored, so CANCEL_RTP -> CONFIRM_RFC -> CANCEL_RTP_REJECTED is triggered, ending in CANCELLED_REJECTED.","2368","Cancelling an RTP - EPC v4 mock happy path scenario: rjcr_extra_field","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","2520","Failed callback for invalid RTP transition - DS-05 ACTC compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05","",""
+"
+Test v2 RFC callback DS12N with non-existing service provider.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12N callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+6. Verify RTP status is still RFC_SENT
+","2876","Failed v2 RFC callback for non existing Service Provider - DS-12N negative compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N_negative","",""
+"Reject a signature after the canonicalized body has changed.","2","test_verify_srtp_message_rejects_a_signature_for_changed_body","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","386","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Reject a signer chain whose issuer omits a mandatory CA constraint.","1","test_verify_srtp_message_rejects_an_issuer_without_ca_constraints[missing-key-usage]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"Preserve an unknown revocation status without rejecting the signature.","1","test_verify_srtp_message_reports_an_unknown_revocation_status","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"Normalize each supported HTTP method to uppercase.","1","test_canonical_representation_emits_an_uppercase_method[get]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Test sending a DELETE operation message via GPD message API after a standalone UPDATE (no prior CREATE)","1122","A DELETE message after standalone UPDATE DRAFT","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","596","A status update callback for an unknown RTP is rejected","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"","1186","An RTP is sent to Poste service with activated fiscal code","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_POSTE","",""
+"","2197","A status-update response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","388","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Verify that a valid token without the service providers registry read role is rejected with 403.
+
+Assumption:
+    This test relies on `rtp_reader_access_token` (RTP Reader client) lacking the read
+    permission for the Service Providers Registry in Keycloak/APIM. A future role change
+    granting this client registry access would cause this test to fail.
+","370","GET v2 service providers rejects valid token without registry role","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","817","An RTP is sent to a CBI service with activated fiscal code - through Web API V2","functional-tests.tests.send_rtp","2026-12-08","failed","2026-12-08","","test_RTP_send_CBI","",""
+"Do not append a trailing line feed to the canonical message.","0","test_canonical_representation_does_not_append_a_closing_line_feed","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Reject target values that are not valid HTTP URIs.","0","test_canonical_representation_requires_a_complete_target_uri[https://example.com/resource#fragment]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","496","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","389","A Service Provider with invalid client ID is not authenticated on Keycloak","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"Reject a signer chain whose issuer omits a mandatory CA constraint.","1","test_verify_srtp_message_rejects_an_issuer_without_ca_constraints[missing-basic-constraints]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"","373","Retrieving non-existent activation by payer id returns 404","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"Normalize each supported HTTP method to uppercase.","0","test_canonical_representation_emits_an_uppercase_method[head]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"
+DS_04b callback sent with the Version header must be rejected with 400.
+The RTP state must be unchanged.
+
+Flow:
+1. Activate payer and send an RTP → resource_id
+2. Capture current RTP status
+3. Build a valid DS_04b payload referencing the RTP
+4. POST to callback endpoint WITH Version header
+5. Verify 400 is returned with the expected error body
+6. Verify RTP status is unchanged
+","1976","DS_04b callback with Version header returns 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"","371","All auth fixtures expose a valid Bearer token format","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","0","A Service Provider is authenticated","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","387","The activation request must contain a Service Provider ID of valid length","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Reject a message whose target URI cannot be canonicalized.","1","test_verify_srtp_message_rejects_an_invalid_target_uri[mailto:callback@example.com]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"","1676","Unauthorized callback due to wrong certificate serial","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08P_positive","",""
+"","297","An RTP is sent through CBI API","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_CBI","",""
+"","372","GET v1 service providers rejects requests missing RequestId","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","367","GET v2 service providers returns valid provider details","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","427","Sending to non-activated debtor returns 422 - through Web API V2","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","1315","RTP is successfully retrieved","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 406 Not Acceptable scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","2787","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_406","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"EPC returns 429 Too Many Requests with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","10468","Sending an RTP - EPC v4 mock unhappy path scenario: epc_429","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"Test sending an UPDATE after CREATE VALID + DELETE with different statuses","1623","An UPDATE message with status PAID after CREATE VALID and DELETE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","390","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","failed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","351","GET v2 service providers rejects invalid authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","2161","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Test sending a CREATE operation message with different statuses via GPD message API","864","A CREATE message with status PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","497","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","12216","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","364","Non-integer size returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"MOCKSP04 owns MOCKSP01 as well as its own spId; status must reflect the activation either way.","795","An active payer returns isActive true when activated under an owned but distinct Service Provider ID","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","385","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","367","The service returns the mocked server error","functional-tests.tests.availability","2026-12-08","passed","2026-12-08","","test_availability_MOCK","",""
+"No known fiscal code is in the request, so the mock policy falls back to its default 201 `{}` response, which carries no status report: the RTP stays in SENT.","1289","Sending an RTP - EPC v4 mock happy path scenario: no_match_fallback","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","795","Get by activation id returns 404 when the token subject does not own the activation's Service Provider ID","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"
+Test RFC callback DS12P with wrong certificate identity, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with assignee_bic='FAKESP01' (doesn't match certificate identity MOCKSP04)
+5. Verify callback is rejected with 403 (certificate mismatch)
+","1832","Unauthorized RFC callback due to wrong certificate serial - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"","3724","A status-update cancel response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Test sending a CREATE operation message with different statuses via GPD message API","1384","A CREATE message with status INVALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 415 Unsupported Media Type scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","2326","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_415","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"Reusing the same OTP after a successful takeover should fail","1547","Test Takeover Fails with Reused OTP","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"Encode the leaf certificate as DER and the chain as PEM.","1","test_sign_srtp_message_encodes_leaf_der_and_chain_pem","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature","",""
+"
+Test RFC callback DS12N with RJCR status, cancel triggered via REST Web API with explicit reason.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId RJCR (Rejected Cancellation Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is ERROR_CANCEL
+","3560","An RFC callback DS12N RJCR is successfully received and RTP status is ERROR_CANCEL - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"","846","Sending an RTP when EPC returns a malformed/invalid response body returns 500 - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","376","Get payees consents with negative page number returns 400","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"","5047","An RTP callback is successfully received","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_04","",""
+"Test sending a CREATE operation message with different statuses via GPD message API","2017","A CREATE message with status VALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"","387","All auth fixtures expose a valid Bearer token format","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","798","Deactivation fails for activation by another service provider","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_deactivation","",""
+"","384","Invalid pagination parameters returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"","391","malformed rtp_id → 400 Bad Request","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get","",""
+"","374","GET v2 service providers rejects requests missing RequestId","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"Reject a valid signature whose certificate chain is untrusted.","0","test_verify_srtp_message_rejects_an_untrusted_certificate_chain","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"","939","A second service provider triggers takeover when debtor is already active on another service provider","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","3536","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"EPC returns 201 with a non-JSON body (`InvalidResponse`) that cannot be parsed: the send call is rejected with 422 (Service Provider invalid response) and the RTP stays in SENT.","1291","Sending an RTP - EPC v4 mock unhappy path scenario: non_json","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","1203","An RTP sent with synchronous acceptance is in status ACCEPTED - DS-05 ACTC - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"DS_08N RJCT callback sent directly on a SENT RTP (no prior DS_05 ACTC callback).
+
+The RTP is expected to transition from SENT to REJECTED.
+","2780","A v2 RTP callback with status RJCT is successfully received","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08N_negative","",""
+"","2042","DS_08P positive v2 callback with Version header returns 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"Verify GPD DELETE with an invalid mock response leaves the RTP in RFC_SENT.","1619","RTP cancellation with invalid mock NAV","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"Test sending an UPDATE after CREATE VALID + DELETE with different statuses","1667","An UPDATE message with status VALID after CREATE VALID and DELETE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"
+Test RFC callback DS12N with RJCR status applied twice on the same RTP.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) -> RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId RJCR (Rejected Cancellation Request) -> RTP to ERROR_CANCEL
+5. Send the same DS12N RJCR callback again on the already transitioned RTP
+6. Verify the second callback is rejected (400) since the transition is no longer valid
+7. Verify RTP status remains ERROR_CANCEL
+","3382","Failed RFC callback for invalid RTP transition - DS-12N RJCR compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API after a CREATE","1201","An UPDATE message with status PARTIALLY_PAID after CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE","1474","A DELETE message after CREATE VALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","2087","SP_B cannot retrieve activation by Fiscal Code created by SP_A","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_RTP_activation_security","",""
+"","752","Sending a GPD message with null id returns 400","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","2175","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Verify the public ERROR_SEND outcome represented by IRNR and read-API purge.","3014","An IRNR status update returns ERROR_SEND and purges the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","371","All auth fixtures expose a valid Bearer token format","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","484","The service returns the mocked server error","functional-tests.tests.availability","2026-12-08","passed","2026-12-08","","test_availability_MOCK","",""
+"Normalize each supported HTTP method to uppercase.","0","test_canonical_representation_emits_an_uppercase_method[options]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","363","missing token → 401 Unauthorized","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get","",""
+"
+Verify that a debt position can be deleted successfully.
+","2175","Happy path: a debt position is deleted in UAT environment","functional-tests.tests.gpd_availability","2026-12-08","passed","2026-12-08","","test_availability_GPD","",""
+"","831","Sending an RTP when EPC returns a malformed/invalid response body returns 500","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","365","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API after a CREATE","1764","An UPDATE message with status PAID after CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"Same privacy rule as the cross-SP case: no explicit error, isActive is just false.","807","Get payer status returns isActive false when the token subject does not own the activation's Service Provider ID","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Generate signatures for each supported explicit digest algorithm.","1","test_sign_srtp_message_uses_an_explicit_digest_algorithm[sha3-256]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature","",""
+"","397","inexistent RTP -> empty body","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get","",""
+"","2613","An ARJR status update transitions SENT to REJECTED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"","2902","Failed callback for invalid RTP transition - DS-08P ACCP compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"","341","Delegation notification with wrong envelope productId returns 400","functional-tests.tests.service_registry","2026-12-08","failed","2026-12-08","","test_selfcare_webhook","",""
+"Validate the EPC header whitelist with case-insensitive names.","0","test_epc_header_filter_matches_swagger_headers_case_insensitively","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","367","RTP cancellation fails if resource ID does not exist - V2","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"","3898","A status-update response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Keep an empty header block distinct from body bytes that look like headers.","0","test_canonical_representation_distinguishes_headers_from_body_bytes","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","340","Delegation notification with invalid token returns 401","functional-tests.tests.service_registry","2026-12-08","failed","2026-12-08","","test_selfcare_webhook","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE VALID + UPDATE","2606","A DELETE message after CREATE VALID + UPDATE PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","2815","A v2 document RTP callback with status RJCT is successfully received","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_document_rjct","",""
+"","2033","DS_document RJCT v2 callback with Version header returns 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"
+Test RFC callback DS12N with RJCR status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId RJCR (Rejected Cancellation Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is ERROR_CANCEL
+","2671","An RFC callback DS12N RJCR is successfully received and RTP status is ERROR_CANCEL","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"Accept RSA-PSS signatures using supported salt-length conventions.","2","test_verify_srtp_message_accepts_rsa_pss_signatures[maximum-length]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"
+Test RFC callback DS12P with INVALID status, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2097","An RFC callback DS12P INVALID is rejected with 400 - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"","781","A debtor activated with an owned but distinct Service Provider ID is retrieved by activation id","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"","2864","A cancel status update without StsRsnInf is rejected","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"","753","Sending a GPD message with null operation returns 400","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Reject digest algorithms outside the supported set.","1","test_sign_srtp_message_rejects_unsupported_digest_algorithms","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature","",""
+"Payer that has never been activated → isActive must be false.","392","test_get_activation_status_not_active_payer","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","3885","A status-update cancel response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","365","Find by payer id request must contain lower case fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","383","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","2189","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","889","A debtor with foreign fiscal code is activated successfully","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Verify GPD DELETE with a quoted-string mock response leaves the RTP in RFC_SENT.","1647","RTP cancellation with simple-string mock response","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"
+Verify that a debt position can be updated successfully.
+","6239","Happy path: a debt position is updated in UAT environment","functional-tests.tests.gpd_availability","2026-12-08","passed","2026-12-08","","test_availability_GPD","",""
+"","3125","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE VALID + UPDATE","2164","A DELETE message after CREATE VALID + UPDATE DRAFT","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","2069","A v2 RTP callback with invalid status is rejected without affecting the RTP status","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08N_negative","",""
+"","368","Get payees consents with invalid date format returns 400","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"","11644","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","2429","A v2 RTP callback with status ACCP is successfully received","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08P_positive","",""
+"Generate a verifiable signature and all required transport headers.","1","test_sign_srtp_message_returns_a_verifiable_signature_and_headers","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature","",""
+"Test sending a CREATE operation message with an Italian VAT number via GPD message API","990","A CREATE message with VAT number (Partita IVA) is successfully sent through GPD message API","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","389","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"
+SP A activates the payer.
+SP B queries the status → must get isActive=false to avoid disclosing
+that the payer is registered under a competitor SP.
+","772","A payer active on a different Service Provider returns isActive false (privacy)","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","1009","A debtor cannot be activated more than once by the same service provider","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"
+Test v2 RFC callback DS12P with CNCL status applied twice on the same RTP.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId CNCL (Cancelled As Per Request) -> RTP to CANCELLED
+5. Send the same DS12P CNCL callback again on the already cancelled RTP
+6. Verify the second callback is rejected (400) since the transition is no longer valid
+7. Verify RTP status remains CANCELLED
+","2969","Failed v2 RFC callback for invalid RTP transition - DS-12P positive compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P_positive","",""
+"","3750","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Test that takeover fails when an invalid OTP is provided","1152","Test Takeover Fails with Invalid OTP","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"
+Test RFC callback DS12P with non-existing service provider, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+","1617","Failed RFC callback for non existing Service Provider - DS-12P CNCL compliant - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"","339","Get payees with invalid authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_service_registry_payees_registry","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE VALID + UPDATE","1789","A DELETE message after CREATE VALID + UPDATE VALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","368","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","609","GET v1 service providers omits qsealc_enabled","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","842","A debtor is activated by an authenticated service provider","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","424","Sending to non-activated debtor returns 422 - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Test sending an UPDATE after CREATE VALID + DELETE with different statuses","1626","An UPDATE message with status PUBLISHED after CREATE VALID and DELETE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"","359","Retrieving activation without valid token returns 401","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","475","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","3287","An RCAR cancel status update transitions RFC_SENT to CANCELLED_REJECTED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API before a CREATE","766","An UPDATE message with status PAID before CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE","1129","A DELETE message after CREATE DRAFT","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","2168","A status-update response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","350","Delegation notification without x-api-key returns 401","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_selfcare_webhook","",""
+"","2637","An RCNR cancel status update leaves RFC_SENT unchanged","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"Normalize each supported HTTP method to uppercase.","0","test_canonical_representation_emits_an_uppercase_method[trace]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Test sending a CREATE operation message via GPD message API","1185","A CREATE message is successfully sent through GPD message API","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender","",""
+"
+Test RFC callback DS12P with wrong certificate identity, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with assignee_bic='FAKESP01' (doesn't match certificate identity MOCKSP04)
+5. Verify callback is rejected with 403 (certificate mismatch)
+","3965","Unauthorized RFC callback due to wrong certificate serial - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","393","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","failed","2026-12-08","","test_debtor_activation_create","",""
+"EPC returns 400 with a valid RJCT report (reason MS03): the send call is accepted (201) and the RTP ends in REJECTED.","1873","Sending an RTP - EPC v4 mock happy path scenario: rjct","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"EPC returns 201 with the JSON string `""success""`, which carries no status report, so the RTP stays in SENT.","1317","Sending an RTP - EPC v4 mock happy path scenario: success_string","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"The EPC response is a malformed, unquoted plain string that cannot be parsed, so it is treated as an invalid Service Provider response: the cancel call is rejected with 422 and the RTP transitions to ERROR_CANCEL.","2373","Cancelling an RTP - EPC v4 mock unhappy path scenario: malformed_string","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"Verify that requests missing the Version header are rejected.
+
+Note on 404 response:
+    In Azure API Management (APIM), versioning for this endpoint is configured
+    via header routing ('Version' header). When this header is omitted, APIM cannot
+    match the request to any registered API version route and responds with
+    HTTP 404 Not Found ({""statusCode"": 404, ""message"": ""Resource not found""})
+    at the gateway routing level, rather than a 400 Bad Request.
+","346","GET service providers rejects requests missing Version","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","2890","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"
+Test RFC callback DS12P with non-existing service provider.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12P callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+","2357","Failed RFC callback for non existing Service Provider - DS-12P CNCL compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"","370","Requesting a status update for an unknown RTP returns not found","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","9969","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"The response body is not a recognizable cancellation confirmation (quoted plain string), so the RTP stays in RFC_SENT.","1872","Cancelling an RTP - EPC v4 mock happy path scenario: plain_string","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","384","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"No `Sts.Conf` confirmation is present (empty JSON object), so only CANCEL_RTP is triggered and the RTP stays in RFC_SENT.","1917","Cancelling an RTP - EPC v4 mock happy path scenario: empty_json_object","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","385","Get payees consents with invalid consent value returns 400","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"Reject target values that are not valid HTTP URIs.","1","test_canonical_representation_requires_a_complete_target_uri[/v1/resource]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Reject target values that are not valid HTTP URIs.","0","test_canonical_representation_requires_a_complete_target_uri[mailto:api@example.com]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","385","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","1198","An RTP sent when EPC response contains an unknown field is ignored and remains in status SENT - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"The PSP synchronously rejects the cancellation request with 500 (EPC 502 Bad Gateway scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","10666","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_502","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","986","SP_ACTIVATIONS_READ_ALL can retrieve activation by Fiscal Code created by SP_A","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_RTP_activation_security","",""
+"Test sending an UPDATE after CREATE VALID + DELETE with different statuses","1652","An UPDATE message with status EXPIRED after CREATE VALID and DELETE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"","3164","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","1225","An RTP sent when EPC response omits _links is in status ACCEPTED - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","2974","An RTP callback is successfully received with status RJCT","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"
+DS_12N RJCR RFC callback sent with the Version header must be rejected with 400.
+The RTP must remain in RFC_SENT (transition to ERROR_CANCEL must not happen).
+
+Flow:
+1. Activate payer, send RTP, trigger cancel via GPD DELETE → RFC_SENT
+2. Build a valid DS_12N RJCR payload
+3. POST to RFC callback endpoint WITH Version header
+4. Verify 400 is returned with the expected error body
+5. Verify RTP status is still RFC_SENT
+","2015","DS_12N RJCR RFC callback with Version header returns 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"","3032","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","365","Get payees consents with extreme page size returns 400","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"MOCKSP04 owns MOCKSP01 and triggers the OTP; FAKESP01, which owns neither, must be rejected
+with an explicit ownership error, not merely a generic 403.","1213","Test Takeover Fails when Redeemer Does Not Own the OTP's Service Provider ID","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"","8689","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","1679","Failed callback for non existing Service Provider - DS-05 redirect compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05_redirect","",""
+"","608","An RTP is sent to ICCREA service with activated fiscal code - through Web API V2","functional-tests.tests.send_rtp","2026-12-08","failed","2026-12-08","","test_RTP_send_ICCREA","",""
+"","1209","An RTP sent when EPC response omits _links is in status ACCEPTED","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","3500","A repeated RCAR cancel status update is an idempotent no-op","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"","846","An RTP is sent through API - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","2262","A status-update response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"EPC returns 201 with a complete ACTC report (with `_links`), so the RTP ends in ACCEPTED.","1295","Sending an RTP - EPC v4 mock happy path scenario: actc","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","389","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","3036","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","1339","Get a page of activations","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","367","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","363","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"MOCKSP04 owns both its own spId and MOCKSP01; redeeming an OTP scoped to MOCKSP01 must
+assign MOCKSP01 to the new activation, not MOCKSP04 (the redeemer's own tspId).","2642","Test Takeover Redemption Assigns the OTP's Owned Service Provider ID","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE","1594","A DELETE message after CREATE PUBLISHED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","793","A debtor with VAT number (Partita IVA) is activated successfully","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","801","A debtor with omocodia fiscal code is activated successfully","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","363","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"A valid token that carries neither read_rtp_activations nor read_rtp_all must be rejected with 403.","368","Token without read_rtp_activations or read_rtp_all role returns 403 Forbidden","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"DS_08P ACCP callback sent directly on a SENT RTP (no prior DS_05 ACTC callback).
+
+The RTP is expected to transition straight from SENT to USER_ACCEPTED.
+","2020","A v2 RTP callback with status ACCP is successfully received without a prior DS_05 callback","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08P_positive","",""
+"Test sending a CREATE operation message with a foreign fiscal code via GPD message API","992","A CREATE message with foreign fiscal code is successfully sent through GPD message API","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender","",""
+"
+Tests sending an RTP payload to the POSTE endpoint with valid data and authentication.
+
+:param debtor_sp_mock_cert_key: Certificate and key tuple for mutual TLS authentication.
+:type debtor_sp_mock_cert_key: Tuple[str, str]
+","136605","An RTP is sent through POSTE API","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_POSTE","",""
+"","1671","Failed callback for non existing Service Provider - DS-08N negative compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08N_negative","",""
+"","2223","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE","1120","A DELETE message after CREATE EXPIRED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","469","Failed callback for non existing Service Provider - DS-04b compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_04","",""
+"","928","An RTP is sent to a CBI service with activated fiscal code","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_CBI","",""
+"","2198","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"EPC returns 502 Bad Gateway with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","10565","Sending an RTP - EPC v4 mock unhappy path scenario: epc_502","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","799","A debtor with VAT number is activated and retrieved by activation id","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"","3399","A status-update cancel response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","3778","A v2 redirect RTP callback with status ACTC is successfully received","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05_redirect","",""
+"
+Test RFC callback DS12N with INVALID status, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2047","An RFC callback DS12N INVALID is rejected with 400 - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API before a CREATE","765","An UPDATE message with status INVALID before CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"","359","Missing Version header returns 200","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"","2058","A v2 RTP callback with invalid status is rejected without affecting the RTP status","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08P_positive","",""
+"","2529","DS_12P positive RFC v2 callback with Version header returns 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"Authenticated but not authorized: token of SP A tries to use OTP issued for SP B","1133","Test Takeover Fails with Wrong SP Token","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 410 Gone scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","2856","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_410","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","339","GET service providers rejects non-printable Version header","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 401 Unauthorized scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","3386","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_401","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","3074","Failed callback for invalid RTP transition - DS-08N compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","371","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","3092","An RTP callback with status REJECTED is successfully received","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"EPC returns 201 with a truncated JSON body (`{""InvalidResponse""`): the send call is rejected with 422 (Service Provider invalid response) and the RTP stays in SENT.","1290","Sending an RTP - EPC v4 mock unhappy path scenario: truncated_json","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","526","GET v2 service providers includes qsealc_enabled","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","2589","A cancel status update with a non-cancellation reason code is rejected","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"","12120","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API after a CREATE","1211","An UPDATE message with status PUBLISHED after CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"","1990","DS_08N negative v2 callback with Version header returns 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"Normalize each supported HTTP method to uppercase.","0","test_canonical_representation_emits_an_uppercase_method[delete]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Reject target values that are not valid HTTP URIs.","0","test_canonical_representation_requires_a_complete_target_uri[ftp://example.com/resource]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","596","An RTP is sent to a CBI service with activated fiscal code - through Web API","functional-tests.tests.send_rtp","2026-12-08","failed","2026-12-08","","test_RTP_send_CBI","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","497","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"EPC returns 502 with no body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","10777","Sending an RTP - EPC v4 mock unhappy path scenario: epc_502_no_body","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"DS_08N RJCT callback sent twice on the same RTP (direct SENT -> REJECTED).
+
+The second callback must be rejected with 400 since the transition is no
+longer valid once the RTP is already REJECTED.
+","3004","Failed v2 callback for invalid RTP transition - DS-08N negative compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08N_negative","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API before a CREATE","763","An UPDATE message with status DRAFT before CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API before a CREATE","847","An UPDATE message with status VALID before CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"
+Test v2 RFC callback DS12N with wrong certificate identity.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12N callback with assignee_bic='FAKESP01' (doesn't match certificate identity)
+5. Verify callback is rejected with 403 (certificate mismatch)
+6. Verify RTP status is still RFC_SENT
+","3231","Unauthorized v2 RFC callback due to wrong certificate serial","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N_negative","",""
+"","1976","RTP is successfully cancelled with reason PAID","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API after a CREATE","1260","An UPDATE message with status DRAFT after CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"","1775","An RTP sent with synchronous rejection and missing _links results in status REJECTED","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","2041","An ALAC status update transitions SENT to USER_ACCEPTED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"","2118","A status update cancel on an RTP not in RFC_SENT is rejected","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"
+Given a debtor is activated and a GPD message (CREATE) is sent via POST /gpd/message,
+when the rtp-sender processes it and the RTP reaches status SENT,
+when the payee queries the delivery-status endpoint with the correct noticeNumber
+(nav) and payeeId (ec_tax_code),
+then the response body must contain status=PD_RTP_DELIVERED, a non-null processingDate
+in ISO 8601 format, and processingDate must match the SEND_RTP event timestamp from
+the GPD message response (truncated to millisecond precision).
+","6264","GPD message sent → RTP SENT → PD_RTP_DELIVERED with processingDate","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get_delivery_status","",""
+"
+Test RFC callback DS12N with non-existing service provider.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12N callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+","1644","Failed RFC callback for non existing Service Provider - DS-12N RJCR compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"","3080","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Test sending a CREATE operation message with different statuses via GPD message API","860","A CREATE message with status PUBLISHED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"Reject a signature when the revocation checker reports revoked.","0","test_verify_srtp_message_rejects_a_revoked_certificate","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"Test sending a DELETE operation message via GPD message API after a standalone UPDATE (no prior CREATE)","1130","A DELETE message after standalone UPDATE PARTIALLY_PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Sort and normalize headers in the canonical representation.","0","test_canonical_representation_sorts_headers","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","385","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","2049","A status update without StsRsnInf is rejected","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"","590","An RTP is sent to ICCREA service with activated fiscal code - through Web API","functional-tests.tests.send_rtp","2026-12-08","failed","2026-12-08","","test_RTP_send_ICCREA","",""
+"Active payer identified by an 11-digit Partita IVA → isActive must be true.","777","An active payer with VAT number (Partita IVA) returns isActive true","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"
+Test RFC callback DS12N with wrong certificate identity, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with assignee_bic='FAKESP01' (doesn't match certificate identity MOCKSP04)
+5. Verify callback is rejected with 403 (certificate mismatch)
+","1632","Unauthorized RFC callback due to wrong certificate serial - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"Test sending a DELETE operation message via GPD message API after a standalone UPDATE (no prior CREATE)","1132","A DELETE message after standalone UPDATE INVALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","2662","A status update callback with a mismatched debtor BIC is forbidden","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"","2594","An ARFR status update transitions SENT to USER_REJECTED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"EPC returns 201 with the JSON string `""<uuid> processed correctly""`, which carries no status report, so the RTP stays in SENT.","1283","Sending an RTP - EPC v4 mock happy path scenario: processed_string","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"OTP bound to payer1 should not work for payer2","1132","Test Takeover Fails with OTP Bound to Different Payer","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"EPC returns 415 Unsupported Media Type with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","2460","Sending an RTP - EPC v4 mock unhappy path scenario: epc_415","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","1939","An RTP callback with status ACTC is successfully received","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05","",""
+"","340","Delegation notification with mismatching X-Webhook-Notification-Id returns 401","functional-tests.tests.service_registry","2026-12-08","failed","2026-12-08","","test_selfcare_webhook","",""
+"EPC returns 404 Not Found with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","2633","Sending an RTP - EPC v4 mock unhappy path scenario: epc_404","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","1201","RTP cancellation fails with an invalid reason - V2","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"Takeover without a previously issued OTP should fail","761","Test Takeover Fails without Prior OTP","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"","2697","An RTP sent with synchronous rejection containing extra fields results in status REJECTED","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","383","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","13034","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Reject target values that are not valid HTTP URIs.","0","test_canonical_representation_requires_a_complete_target_uri[https://example.com:70000/path]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"
+Tests that sending an RTP payload with an expired date to the POSTE endpoint results in a 400 Bad Request response.
+
+:param debtor_sp_mock_cert_key: Certificate and key tuple for mutual TLS authentication.
+:type debtor_sp_mock_cert_key: Tuple[str, str]
+","135037","Cannot send RTP with expired date","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_POSTE","",""
+"The ownership check fails the same way whether the target spId belongs to someone else
+or doesn't exist in the registry at all - NOEXIT00 is not a real Service Provider ID.","383","Activation is forbidden with the same error code for a Service Provider ID absent from the registry","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","2608","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"
+Send the same CREATE VALID message twice.
+
+Because send_gpd_message derives the Idempotency-Key deterministically from
+the message id (msg_id), reusing the same payload reuses the same key.
+
+Expectations:
+- Both calls return HTTP 200 (idempotent, not an error).
+- The resourceId in both responses is identical, proving the API returned
+  the cached response and did not process the message twice.
+- Querying by notice number returns exactly one RTP, confirming that only
+  one record was written to the database.
+","1742","Two CREATE VALID messages with the same Idempotency-Key both succeed but only one RTP is stored","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_IDEMPOTENCY","",""
+"","347","Delegation notification without authorization returns 401","functional-tests.tests.service_registry","2026-12-08","failed","2026-12-08","","test_selfcare_webhook","",""
+"
+Test RFC callback DS12N with wrong certificate identity, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with assignee_bic='FAKESP01' (doesn't match certificate identity MOCKSP04)
+5. Verify callback is rejected with 403 (certificate mismatch)
+","1643","Unauthorized RFC callback due to wrong certificate serial - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"
+Verify that a debt position can be updated successfully.
+","369","Happy path: a debt position is updated in DEV environment","functional-tests.tests.gpd_availability","2026-12-08","failed","2026-12-08","","test_availability_GPD","",""
+"","2026","DS_05 redirect v2 callback with Version header returns 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"DS_08P ACCP callback sent twice on the same RTP (direct SENT -> USER_ACCEPTED).
+
+The second callback must be rejected with 400 since the transition is no
+longer valid once the RTP is already USER_ACCEPTED.
+","3070","Failed v2 callback for invalid RTP transition - DS-08P positive compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08P_positive","",""
+"","1788","An RTP sent with synchronous rejection is in status REJECTED - DS-08P N - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"
+Test RFC callback DS12N with RJCR status, cancel triggered via REST Web API with explicit reason.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId RJCR (Rejected Cancellation Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is ERROR_CANCEL
+","2606","An RFC callback DS12N RJCR is successfully received and RTP status is ERROR_CANCEL - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"
+Given a noticeNumber that does not correspond to any RTP in the database,
+when the payee queries the delivery-status endpoint,
+then the response must be HTTP 200 with status=PD_RTP_NOT_DELIVERED and
+processingDate absent or null.
+","380","Non-existent noticeNumber → PD_RTP_NOT_DELIVERED","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get_delivery_status","",""
+"","1472","An RTP is sent through ICCREA API","functional-tests.tests.availability","2026-12-08","passed","2026-12-08","","test_availability_ICCREA","",""
+"Reject a signature whose certificate chain is expired.","0","test_verify_srtp_message_rejects_an_expired_certificate","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","367","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Preserve binary payload bytes when no headers are present.","0","test_canonical_representation_preserves_body_bytes_without_headers","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","375","Retrieving non-existent activation returns 404","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"Test sending a CREATE operation message with an omocodia fiscal code via GPD message API","1150","A CREATE message with omocodia fiscal code is successfully sent through GPD message API","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 429 Too Many Requests scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","11066","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_429","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","2203","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","2799","A status-update response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 400 Bad Request scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","3114","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_400","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"Active payer with omocodia fiscal code (digit substitution) → isActive must be true.","778","An active payer with omocodia fiscal code returns isActive true","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Test sending a DELETE operation message via GPD message API after a standalone UPDATE (no prior CREATE)","1115","A DELETE message after standalone UPDATE PUBLISHED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","365","Unauthorized callback due to wrong certificate serial","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"","371","Non-existent NextActivationId returns 200 with empty body","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"","1768","Unauthorized callback due to wrong certificate serial","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08N_negative","",""
+"","1792","An RTP sent with synchronous rejection and missing _links results in status REJECTED - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Test sending a DELETE operation message via GPD message API after a standalone UPDATE (no prior CREATE)","1143","A DELETE message after standalone UPDATE EXPIRED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","9950","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","2150","An RTP callback with invalid status is received and processed with success without affecting the RTP status","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05","",""
+"
+Test RFC callback DS12P with CNCL status, cancel triggered via REST Web API with explicit reason.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId CNCL (Cancelled As Per Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is CANCELLED
+","3670","An RFC callback DS12P CNCL is successfully received and RTP status is CANCEL - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE VALID + UPDATE","1631","A DELETE message after CREATE VALID + UPDATE EXPIRED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Apply a caller-provided predicate when selecting canonical headers.","1","test_canonical_representation_applies_a_caller_provided_header_filter","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","364","GET v1 service providers rejects expired authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","802","A debtor with foreign fiscal code is activated and retrieved by activation id","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"","3341","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","359","Unauthorized request returns 401","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"","349","Delegation created notification returns 200","functional-tests.tests.service_registry","2026-12-08","failed","2026-12-08","","test_selfcare_webhook","",""
+"","1233","All auth fixtures expose a valid Bearer token format","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","367","Get payees consents with negative page size returns 400","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"
+DS_08N callback sent with the Version header must be rejected with 400.
+The RTP must remain in SENT (transition to REJECTED must not happen).
+
+Flow:
+1. Activate payer and send an RTP → resource_id
+2. Build a valid DS_08N payload referencing the RTP
+3. POST to callback endpoint WITH Version header
+4. Verify 400 is returned with the expected error body
+5. Verify RTP status is still SENT
+","2441","DS_08N callback with Version header returns 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"","925","Sending to non-activated debtor returns 422","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"EPC returns 410 Gone with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","2211","Sending an RTP - EPC v4 mock unhappy path scenario: epc_410","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"
+Test RFC callback DS12N with wrong certificate identity.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12N callback with assignee_bic='FAKESP01' (doesn't match certificate identity MOCKSP04)
+5. Verify callback is rejected with 403 (certificate mismatch)
+","1751","Unauthorized RFC callback due to wrong certificate serial","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"","785","A debtor is activated and retrieved by activation id","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"","1321","RTP is successfully cancelled with reason MODT - V2","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"","2590","An AEXR status update transitions SENT to EXPIRED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE","1121","A DELETE message after CREATE PARTIALLY_PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"","378","A cancel status update callback for an unknown RTP is rejected","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE VALID + UPDATE","1731","A DELETE message after CREATE VALID + UPDATE INVALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Querying activation status with an empty payerId must be rejected with 404.","339","Querying activation status with an empty payerId returns 404","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Normalize each supported HTTP method to uppercase.","1","test_canonical_representation_emits_an_uppercase_method[connect]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","1794","An RTP sent with synchronous rejection is in status REJECTED - DS-08P N","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"
+DS_08P ACCP callback sent with the Version header must be rejected with 400.
+The RTP must remain in ACCEPTED (transition to USER_ACCEPTED must not happen).
+
+Flow:
+1. Activate payer, send RTP, advance to ACCEPTED via DS_05 (without header)
+2. Build a valid DS_08P ACCP payload
+3. POST WITH Version header
+4. Verify 400 is returned with the expected error body
+5. Verify RTP status is still ACCEPTED
+","2102","DS_08P ACCP callback with Version header returns 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"","3727","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"UPDATE PAID with psp_tax_code=None (invalid PSP) results in RTP state RFC_SENT","1246","An UPDATE PAID message with an invalid PSP results in RFC_SENT state","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"`Sts.Conf = ""RJCR""` triggers CANCEL_RTP -> CONFIRM_RFC -> CANCEL_RTP_REJECTED, ending in CANCELLED_REJECTED.","2379","Cancelling an RTP - EPC v4 mock happy path scenario: rjcr_rejected","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"`Sts.Conf = ""CNCL""` with an extra field not declared in the OpenAPI spec: the unknown field is ignored, so CANCEL_RTP -> CONFIRM_RFC -> CANCEL_RTP_ACCR is triggered, ending in CANCELLED_ACCR.","2336","Cancelling an RTP - EPC v4 mock happy path scenario: cncl_extra_field","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"CREATE VALID with an ec_tax_code that does not exist in GPD returns 422 Payee not found","766","A CREATE VALID message with a non-existent ec_tax_code is rejected","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"","3011","Failed v2 document callback for invalid RTP transition - DS-document RJCT compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_document_rjct","",""
+"","370","RTP cancellation fails if resource ID does not exist","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"","3376","Failed callback for invalid RTP transition - DS-08P RJCT compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","385","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"The EPC response confirms the cancellation but omits the Sts block entirely, so it is treated as an invalid Service Provider response: the cancel call is rejected with 422 and the RTP transitions to ERROR_CANCEL.","3064","Cancelling an RTP - EPC v4 mock unhappy path scenario: no_sts_block","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","385","Retrieving activation with invalid UUID returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"
+Tests the retrieval of an access token from the POSTE authentication endpoint using client credentials and mutual TLS.
+
+:param debtor_sp_mock_cert_key: Certificate and key tuple for mutual TLS authentication.
+:type debtor_sp_mock_cert_key: Tuple[str, str]
+","206","Auth endpoint returns valid token","functional-tests.tests.availability","2026-12-08","passed","2026-12-08","","test_availability_POSTE","",""
+"Active payer with a foreign-country fiscal code (Z + 3 digits municipality) → isActive must be true.","1493","An active payer with foreign fiscal code returns isActive true","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"FAKESP01 does not own MOCKSP01, a Service Provider ID owned by another tspId.","385","Activation is forbidden for a Service Provider ID not owned by the token subject","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"
+Payer activated under SP A.
+- SP B (read_rtp_activations): isActive must be false - privacy rule hides cross-SP activation.
+- Admin (read_rtp_all): isActive must be true - role grants visibility across all SPs.
+Same payer, same endpoint, different roles → different results.
+","1167","read_rtp_all role returns isActive true while read_rtp_activations returns false for the same cross-SP payer","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","1738","Failed callback for non existing Service Provider - DS-08P positive compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08P_positive","",""
+"","1646","An RTP callback is received with invalid status","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"
+Verify that a debt position can be created and published successfully.
+","424","Happy path: a debt position is created and published in UAT environment","functional-tests.tests.gpd_availability","2026-12-08","passed","2026-12-08","","test_availability_GPD","",""
+"EPC returns 422 Unprocessable Entity with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","1297","Sending an RTP - EPC v4 mock unhappy path scenario: epc_422","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","637","The RTP web page is reachable","functional-tests.tests.availability","2026-12-08","passed","2026-12-08","","test_availability_RTP_webform","",""
+"Payer activated under SP A queried by SP A → isActive must be true.","795","An active payer returns isActive true for the same Service Provider","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","2266","Failed callback for non compliant DS-04b payload","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_04","",""
+"
+Test RFC callback DS12N with non-existing service provider, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+","1633","Failed RFC callback for non existing Service Provider - DS-12N RJCR compliant - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"","785","SP_ACTIVATIONS_READ_ALL can retrieve activation by Activation ID created by SP_A","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_RTP_activation_security","",""
+"Verify GPD DELETE with an unquoted-string mock response leaves the RTP in RFC_SENT.","1636","RTP cancellation with unquoted-string mock response","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"Accept a signature whose chain terminates at a trusted root.","0","test_verify_srtp_message_accepts_a_signature_with_a_trusted_root","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"Reject target values that are not valid HTTP URIs.","1","test_canonical_representation_requires_a_complete_target_uri[https://example.com:not-a-port/path]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","6717","A status-update cancel response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Normalize each supported HTTP method to uppercase.","0","test_canonical_representation_emits_an_uppercase_method[put]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","364","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","390","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"MOCKSP04 owns MOCKSP01 as well as its own spId; activation must be allowed on either.","1028","A debtor is activated using a Service Provider ID the token subject owns but does not itself represent","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"EPC returns 400 with a valid RJCT report without `_links`: the send call is accepted (201) and the RTP ends in REJECTED.","1830","Sending an RTP - EPC v4 mock happy path scenario: rjct_no_links","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","372","Deactivation fails for non-existing activation","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_deactivation","",""
+"","1934","Failed callback for non existing Service Provider - DS-document RJCT compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_document_rjct","",""
+"
+Test v2 RFC callback DS12P with CNCL status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId CNCL (Cancelled As Per Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is CANCELLED
+","2228","A v2 RFC callback DS12P CNCL is successfully received and RTP status is CANCELLED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P_positive","",""
+"
+DS_12P CNCL RFC callback sent with the Version header must be rejected with 400.
+The RTP must remain in RFC_SENT (transition to CANCELLED must not happen).
+
+Flow:
+1. Activate payer, send RTP, trigger cancel via GPD DELETE → RFC_SENT
+2. Build a valid DS_12P CNCL payload
+3. POST to RFC callback endpoint WITH Version header
+4. Verify 400 is returned with the expected error body
+5. Verify RTP status is still RFC_SENT
+","2014","DS_12P CNCL RFC callback with Version header returns 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"
+Verify that a debt position can be created and published successfully.
+","1086","Happy path: a debt position is created and published in DEV environment","functional-tests.tests.gpd_availability","2026-12-08","failed","2026-12-08","","test_availability_GPD","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 404 Not Found scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","2384","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_404","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","3466","A status-update cancel response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","3902","An RCNR status update cancel records RFC_NOT_RECEIVED and keeps the RTP in RFC_SENT","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","843","Sending an RTP when EPC returns an unexpected status code error (RTP_05.CHK.A0007) returns 500 - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","2504","Auth endpoint returns valid token","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_CBI","",""
+"UPDATE VALID with an ec_tax_code that does not exist in GPD returns 422 Payee not found","758","An UPDATE VALID message with a non-existent ec_tax_code is rejected","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"The PSP synchronously rejects the cancellation request with 500 (EPC 503 Service Unavailable scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","9843","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_503","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","1032","SP_B cannot retrieve activation by Activation ID created by SP_A","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_RTP_activation_security","",""
+"","2451","Failed v2 redirect callback for invalid RTP transition - DS-05 ACTC compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05_redirect","",""
+"
+Test v2 RFC callback DS12N with RJCR status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId RJCR (Rejected Cancellation Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is CANCELLED_REJECTED
+","5109","A v2 RFC callback DS12N RJCR is successfully received and RTP status is CANCELLED_REJECTED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N_negative","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","385","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"
+Test v2 RFC callback DS12N with RJCR status applied twice on the same RTP.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId RJCR (Rejected Cancellation Request) -> RTP to CANCELLED_REJECTED
+5. Send the same DS12N RJCR callback again on the already transitioned RTP
+6. Verify the second callback is rejected (400) since the transition is no longer valid
+7. Verify RTP status remains CANCELLED_REJECTED
+","3478","Failed v2 RFC callback for invalid RTP transition - DS-12N negative compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N_negative","",""
+"","2847","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","367","Failed callback for non existing Service Provider - DS-08P compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","387","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Test sending a DELETE operation message via GPD message API after a standalone UPDATE (no prior CREATE)","1127","A DELETE message after standalone UPDATE PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE","1122","A DELETE message after CREATE PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Verify GPD DELETE with a non-conformant mock body leaves the RTP in RFC_SENT.","1705","RTP cancellation with non-conformant mock response body","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"EPC returns 400 with a RJCT report plus an extra field not declared in the schema: the unknown field is ignored, the send call is accepted (201) and the RTP ends in REJECTED.","1939","Sending an RTP - EPC v4 mock happy path scenario: rjct_extra_field","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"Frame an empty body so headers and payloads remain distinguishable.","1","test_canonical_representation_frames_an_empty_body","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Test sending an UPDATE after CREATE VALID + DELETE with different statuses","1623","An UPDATE message with status DRAFT after CREATE VALID and DELETE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","476","GET v2 service providers rejects unsigned authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"
+Payer activated under SP A.
+Token with read_rtp_all can read across all Service Providers:
+the admin client sub does not match SP A, yet isActive must be true.
+","805","read_rtp_all role returns isActive true for a payer on any Service Provider","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Generate signatures for each supported explicit digest algorithm.","1","test_sign_srtp_message_uses_an_explicit_digest_algorithm[sha512]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature","",""
+"Test sending an UPDATE after CREATE VALID + DELETE with different statuses","1626","An UPDATE message with status PARTIALLY_PAID after CREATE VALID and DELETE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"
+Tests that sending an RTP payload with an amount over the POSTE limit results in a 400 Bad Request response.
+
+:param debtor_sp_mock_cert_key: Certificate and key tuple for mutual TLS authentication.
+:type debtor_sp_mock_cert_key: Tuple[str, str]
+","135038","Cannot send RTP with an amount over the POSTE limit","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_POSTE","",""
+"","365","All auth fixtures expose a valid Bearer token format","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","5565","Cannot send RTP with expired date","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_CBI","",""
+"","432","Cannot send RTP with invalid amount","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_CBI","",""
+"","405","GET v1 service providers returns valid provider details","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","2520","DS_12N negative RFC v2 callback with Version header returns 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_with_version_header","",""
+"
+Test RFC callback DS12P with CNCL status, cancel triggered via REST Web API with explicit reason.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId CNCL (Cancelled As Per Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is CANCELLED
+","2142","An RFC callback DS12P CNCL is successfully received and RTP status is CANCEL - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"","6489","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"
+Test RFC callback DS12P with wrong certificate identity.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12P callback with assignee_bic='FAKESP01' (doesn't match certificate identity MOCKSP04)
+5. Verify callback is rejected with 403 (certificate mismatch)
+","2433","Unauthorized RFC callback due to wrong certificate serial","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"","3836","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Takeover with syntactically valid but nonsensical body should fail","1117","Test Takeover Fails with Nonsensical Body","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"","338","Delegation notification without X-Webhook-Notification-Id returns 401","functional-tests.tests.service_registry","2026-12-08","failed","2026-12-08","","test_selfcare_webhook","",""
+"","778","A debtor activated with an owned but distinct Service Provider ID is retrieved by payer id","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"","1206","An RTP sent when EPC response contains an unknown field is ignored and remains in status SENT","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","361","GET v2 service providers rejects missing authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"","3446","A status-update response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"The mock policy falls back to its default `{}` response when no notice number matches, so the RTP stays in RFC_SENT.","1985","Cancelling an RTP - EPC v4 mock happy path scenario: no_match_fallback","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","2171","An RTP callback with status ACWC is successfully received","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"Test that takeover fails when the service provider is unauthenticated","1115","Test Takeover Fails with Unauthenticated SP","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"","772","Find by payer id returns 404 when the token subject does not own the activation's Service Provider ID","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"No `Sts.Conf` confirmation is present (minimal JSON without Sts), so only CANCEL_RTP is triggered and the RTP stays in RFC_SENT.","1815","Cancelling an RTP - EPC v4 mock happy path scenario: minimal_json","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","348","GET service providers rejects over-64-characters Version header","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"EPC returns 201 with an ACTC report plus an extra field not declared in the schema: the unknown field is ignored and the RTP ends in ACCEPTED.","1666","Sending an RTP - EPC v4 mock happy path scenario: actc_extra_field","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","341","Delegation notification with invalid x-api-key returns 401","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_selfcare_webhook","",""
+"
+Test RFC callback DS12P with INVALID status, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2033","An RFC callback DS12P INVALID is rejected with 400 - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"
+Given an RTP is sent successfully (status SENT) for a given noticeNumber + payeeId,
+when the payee queries the delivery-status endpoint with the correct noticeNumber
+but a different payeeId,
+then the response must be HTTP 200 with status=PD_RTP_NOT_DELIVERED, verifying
+that the endpoint filters on both fields.
+","6226","Existing noticeNumber with wrong payeeId → PD_RTP_NOT_DELIVERED","functional-tests.tests.get_rtp","2026-12-08","passed","2026-12-08","","test_RTP_get_delivery_status","",""
+"","2152","A debtor is deactivated by an authenticated service provider","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_deactivation","",""
+"","381","A Service Provider with invalid client secret is not authenticated on Keycloak","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","2489","A REPR status update leaves SENT unchanged","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"Normalize each supported HTTP method to uppercase.","0","test_canonical_representation_emits_an_uppercase_method[post]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","3052","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"
+Test RFC callback DS12N with INVALID status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2071","An RFC callback DS12N INVALID is rejected with 400","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"","386","Invalid pagination parameters returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"Test sending a CREATE operation message with different statuses via GPD message API","1078","A CREATE message with status PARTIALLY_PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"","2168","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","339","GET v1 service providers rejects missing authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"EPC returns 406 Not Acceptable with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","1598","Sending an RTP - EPC v4 mock unhappy path scenario: epc_406","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"`Sts.Conf = ""CNCL""` triggers CANCEL_RTP -> CONFIRM_RFC -> CANCEL_RTP_ACCR, ending in CANCELLED_ACCR.","2402","Cancelling an RTP - EPC v4 mock happy path scenario: cncl_confirmed","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"
+Verify that a debt position can be deleted successfully.
+","347","Happy path: a debt position is deleted in DEV environment","functional-tests.tests.gpd_availability","2026-12-08","failed","2026-12-08","","test_availability_GPD","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","363","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Verify GPD DELETE with a CNCL mock response produces CANCELLED_ACCR.","1643","RTP cancellation with CNCL mock NAV","functional-tests.tests.cancel_rtp","2026-12-08","failed","2026-12-08","","test_RTP_cancel","",""
+"Test sending a CREATE operation message with different statuses via GPD message API","755","A CREATE message with status EXPIRED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"
+Test v2 RFC callback DS12P with wrong certificate identity.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12P callback with assignee_bic='FAKESP01' (doesn't match certificate identity)
+5. Verify callback is rejected with 403 (certificate mismatch)
+6. Verify RTP status is still RFC_SENT
+","2248","Unauthorized v2 RFC callback due to wrong certificate serial","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P_positive","",""
+"","2220","A status-update error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","772","Get paginated list of payees successfully","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_service_registry_payees_registry","",""
+"","2077","A v2 redirect RTP callback with invalid status is rejected without affecting the RTP status","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05_redirect","",""
+"","776","Deactivation returns 404 when the token subject does not own the activation's Service Provider ID","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_deactivation","",""
+"","1481","Get paginated list of OPT_OUT payees consents successfully","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"EPC returns 400 Bad Request with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","1390","Sending an RTP - EPC v4 mock unhappy path scenario: epc_400","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","490","Unauthorized callback due to wrong certificate serial","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_04","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","383","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","3500","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"","846","An RTP is sent through GPD message API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","384","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Availability probe for takeover notification mock endpoint: expects 204 No Content","340","Test Takeover Notification Endpoint","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"","2752","A status-update response maps to the expected RTP result","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"","5442","A repeated ALAC status update is an idempotent no-op","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API before a CREATE","748","An UPDATE message with status PUBLISHED before CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"","1709","Unauthorized callback due to wrong certificate serial","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_05_redirect","",""
+"
+Test RFC callback DS12P with CNCL status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) → RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId CNCL (Cancelled As Per Request)
+5. Verify callback is accepted (200)
+6. Verify RTP status is CANCELLED
+","3436","An RFC callback DS12P CNCL is successfully received and RTP status is CANCEL","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"Payer activated then deactivated by SP A → isActive must be false.","1213","A deactivated payer returns isActive false","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"","1399","RTP is successfully cancelled with reason PAID - V2","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE VALID + UPDATE","1612","A DELETE message after CREATE VALID + UPDATE PUBLISHED","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"
+Test RFC callback DS12P with non-existing service provider, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12P callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+","3630","Failed RFC callback for non existing Service Provider - DS-12P CNCL compliant - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","351","GET v2 service providers rejects expired authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","484","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"","395","Requesting a status update cancel for an unknown RTP returns not found","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","366","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"
+Test v2 RFC callback DS12N with INVALID status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2168","A v2 RFC callback DS12N INVALID is rejected with 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N_negative","",""
+"","782","A debtor with omocodia fiscal code is activated and retrieved by activation id","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_get","",""
+"Accept RSA-PSS signatures using supported salt-length conventions.","1","test_verify_srtp_message_accepts_rsa_pss_signatures[digest-length]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_signature_verification","",""
+"","362","Get payees consents with wrong token type returns 403","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"","2594","An RTP sent with synchronous rejection containing extra fields results in status REJECTED - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","1272","An RTP sent with synchronous acceptance is in status ACCEPTED - DS-05 ACTC","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"","2567","A v2 document RTP callback with invalid status is rejected without affecting the RTP status","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_document_rjct","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API before a CREATE","754","An UPDATE message with status EXPIRED before CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"","3055","Repeating a status update is idempotent","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_MOCK_V2","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API after a CREATE","1355","An UPDATE message with status EXPIRED after CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"Test sending an UPDATE after CREATE VALID + DELETE with different statuses","1651","An UPDATE message with status INVALID after CREATE VALID and DELETE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"Empty OTP should be rejected","386","Test Takeover Fails with Empty OTP","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"","366","All auth fixtures expose a valid Bearer token format","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","3444","An AEXR cancel status update transitions RFC_SENT to EXPIRED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API after a CREATE","1367","An UPDATE message with status VALID after CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE","",""
+"DS_08N RJCT callback sent after a prior DS_05 ACTC callback.
+
+The RTP is expected to transition from SENT to ACCEPTED, then to USER_REJECTED.
+","3063","A v2 RTP callback with status RJCT after DS_05 transitions the RTP to USER_REJECTED","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08N_negative","",""
+"Test the takeover flow where a user changes service provider","3038","Test Takeover Flow","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"","910","An RTP is sent to Poste service with activated fiscal code - through Web API V2","functional-tests.tests.send_rtp","2026-12-08","failed","2026-12-08","","test_RTP_send_POSTE","",""
+"The PSP synchronously rejects the cancellation request with 422 (EPC 422 Unprocessable Entity scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","2688","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_422","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"","345","Get payees consents with invalid authorization returns 401","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_payees_consents","",""
+"","386","A debtor service provider fails activation due to wrong service provider id","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"","7848","A status-update cancel error is normalized without changing the RTP","functional-tests.tests.status_update_rtp","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_MOCK_V2","",""
+"UPDATE VALID before any CREATE creates a new RTP; the RTP must be retrievable from the database","1763","An UPDATE VALID before CREATE creates the RTP in the database","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"","339","Delegation deleted notification returns 200","functional-tests.tests.service_registry","2026-12-08","failed","2026-12-08","","test_selfcare_webhook","",""
+"","2375","Unauthorized callback due to wrong certificate serial","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_document_rjct","",""
+"Match EPC headers regardless of their input casing.","0","test_canonical_representation_matches_epc_headers_case_insensitively","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"
+Test v2 RFC callback DS12P with non-existing service provider.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12P callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+6. Verify RTP status is still RFC_SENT
+","2188","Failed v2 RFC callback for non existing Service Provider - DS-12P positive compliant","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P_positive","",""
+"","383","Invalid NextActivationId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_list","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","368","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"
+Test RFC callback DS12N with non-existing service provider, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with non-existing BIC (MOCKSP99)
+5. Verify callback is rejected with 400 (service provider not found)
+","1629","Failed RFC callback for non existing Service Provider - DS-12N RJCR compliant - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"The PSP synchronously rejects the cancellation request with 500 (EPC 500 Internal Server Error scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","10185","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_500","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"Test sending a CREATE operation message with different statuses via GPD message API","780","A CREATE message with status DRAFT","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_CREATE","",""
+"","385","All auth fixtures expose a valid Bearer token format","functional-tests.tests.auth","2026-12-08","passed","2026-12-08","","test_auth","",""
+"","767","An RTP is sent to ICCREA service with activated fiscal code","functional-tests.tests.send_rtp","2026-12-08","failed","2026-12-08","","test_RTP_send_ICCREA","",""
+"EPC returns 201 with an ACTC report without `_links` (optional in the schema), so the RTP ends in ACCEPTED.","1505","Sending an RTP - EPC v4 mock happy path scenario: actc_no_links","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","2648","An RCPR cancel status update leaves RFC_SENT unchanged","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_cancel_callback","",""
+"The PSP synchronously rejects the cancellation request with 500 (EPC 504 Gateway Timeout scenario). The RTP then transitions to ERROR_CANCEL via ERROR_CANCEL_RTP.","6476","Cancelling an RTP - EPC v4 mock unhappy path scenario: epc_504","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel_MOCK_V2","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","384","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Verify that a valid token without the service providers registry read role is rejected with 403.
+
+Assumption:
+    This test relies on `rtp_reader_access_token` (RTP Reader client) lacking the read
+    permission for the Service Providers Registry in Keycloak/APIM. A future role change
+    granting this client registry access would cause this test to fail.
+","363","GET v1 service providers rejects valid token without registry role","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"Missing or invalid Bearer token → the endpoint must return 401.","359","Querying activation status without a valid token returns 401","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"Test sending a DELETE operation message via GPD message API after a CREATE VALID + UPDATE","1626","A DELETE message after CREATE VALID + UPDATE PARTIALLY_PAID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Exclude transport headers outside the EPC API whitelist.","0","test_canonical_representation_filters_headers_outside_the_epc_api_set","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Test sending a DELETE operation message via GPD message API after a standalone UPDATE (no prior CREATE)","1261","A DELETE message after standalone UPDATE VALID","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_DELETE","",""
+"Normalize each supported HTTP method to uppercase.","0","test_canonical_representation_emits_an_uppercase_method[patch]","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"","2116","RTP cancellation fails with an invalid reason","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","393","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"
+Test RFC callback DS12N with INVALID status, cancel via REST Web API.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via REST cancel endpoint with cancel_reason → RTP to RFC_SENT
+4. Send DS12N callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2013","An RFC callback DS12N INVALID is rejected with 400 - through Web API cancel","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12N","",""
+"","845","Sending an RTP when EPC returns an unexpected status code error (RTP_05.CHK.A0007) returns 500","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","343","GET v1 service providers rejects invalid authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"Preserve binary payload bytes after canonical headers.","0","test_canonical_representation_preserves_payload_bytes_after_headers","functional-tests.tests.qsealc","2026-12-08","passed","2026-12-08","","test_srtp_message_signing","",""
+"Test that takeover fails when the generated OTP is expired.
+
+1. Activate debtor with Service Provider A (201).
+2. Attempt activation with Service Provider B -> returns 409 Conflict + OTP in Location header.
+3. Wait until OTP expiration (default: 120s / PT2M).
+4. Attempt takeover with the expired OTP -> expects 401 Unauthorized,
+   error code 01011008F (EXPIRED_TAKEOVER_OTP), and increments OER error counters.
+","124556","Test Takeover Fails with Expired OTP","functional-tests.tests.takeover","2026-12-08","passed","2026-12-08","","test_debtor_takeover","",""
+"Each entry in ``INVALID_PAYER_IDS`` must be rejected with 400.
+
+The ``description`` parameter appears in pytest output to identify which
+case failed without having to inspect the raw value.
+","384","Querying activation status with an invalid payerId format returns 400","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_payer_status","",""
+"EPC returns 400 with a truncated JSON body (`{""InvalidResponse""`): the send call is rejected with 500 (Internal server error) and no RTP is persisted.","1299","Sending an RTP - EPC v4 mock unhappy path scenario: epc_400_truncated_json","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","960","An RTP is sent to Poste service with activated fiscal code - through Web API","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_POSTE","",""
+"","817","A debtor activated with an owned but distinct Service Provider ID is deactivated","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_deactivation","",""
+"","395","The activation request must contain a validly formatted Service Provider ID","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"Verify that requests with missing, invalid, unsigned, or expired tokens are rejected with 401.","345","GET v1 service providers rejects unsigned authorization","functional-tests.tests.service_registry","2026-12-08","passed","2026-12-08","","test_get_service_providers","",""
+"
+Test v2 RFC callback DS12P with INVALID status.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message v2 (CREATE VALID)
+3. Cancel the RTP via GPD message v2 (DELETE) -> RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId INVALID
+5. Verify callback is rejected with 400
+6. Verify RTP status is still RFC_SENT
+","2241","A v2 RFC callback DS12P INVALID is rejected with 400","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P_positive","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","390","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"
+Test RFC callback DS12P with CNCL status applied twice on the same RTP.
+
+Flow:
+1. Activate payer
+2. Send an RTP via GPD message (CREATE VALID)
+3. Cancel the RTP via GPD message (DELETE) -> RTP to RFC_SENT
+4. Send DS12P callback with CxlStsId CNCL (Cancelled As Per Request) -> RTP to CANCELLED
+5. Send the same DS12P CNCL callback again on the already cancelled RTP
+6. Verify the second callback is rejected (400) since the transition is no longer valid
+7. Verify RTP status remains CANCELLED
+","2961","Failed RFC callback for invalid RTP transition - DS-12P CNCL compliant","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_12P","",""
+"EPC returns 400 with an RTP_05.CHK.A0007 error body whose status (500) does not match the HTTP status: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","1289","Sending an RTP - EPC v4 mock unhappy path scenario: epc_400_chk_a0007","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","1253","RTP is successfully cancelled with reason MODT","functional-tests.tests.cancel_rtp","2026-12-08","passed","2026-12-08","","test_RTP_cancel","",""
+"Test sending an UPDATE operation message with different statuses via GPD message API before a CREATE","748","An UPDATE message with status PARTIALLY_PAID before CREATE","functional-tests.tests.process_messages_sender","2026-12-08","passed","2026-12-08","","test_RTP_process_sender_UPDATE_before_CREATE","",""
+"","3107","An IRNR status update transitions SENT to ERROR_SEND and marks delivery as lost","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"
+Tests that sending an RTP payload with an invalid amount to the POSTE endpoint results in a 400 Bad Request response.
+
+:param debtor_sp_mock_cert_key: Certificate and key tuple for mutual TLS authentication.
+:type debtor_sp_mock_cert_key: Tuple[str, str]
+","135037","Cannot send RTP with invalid amount","functional-tests.tests.availability","2026-12-08","broken","2026-12-08","","test_availability_POSTE","",""
+"","4841","An AEXR status update conflicts with a USER_REJECTED RTP","functional-tests.tests.callbacks_v2","2026-12-08","passed","2026-12-08","","test_RTP_status_update_callback","",""
+"Each entry in ``INVALID_PAYER_IDS`` (see dataset docstring) must be rejected with 400.","388","The activation request must contain a validly formatted fiscal code","functional-tests.tests.activation","2026-12-08","passed","2026-12-08","","test_debtor_activation_create","",""
+"EPC returns 401 Unauthorized with a standard error body: the send call is rejected with 500 (Internal server error) and no RTP is persisted.","2047","Sending an RTP - EPC v4 mock unhappy path scenario: epc_401","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
+"","2540","An RTP callback is successfully received with status ACCP","functional-tests.tests.callbacks","2026-12-08","passed","2026-12-08","","test_RTP_callback_DS_08","",""
+"","956","An RTP is sent through API - through Web API V2","functional-tests.tests.send_rtp","2026-12-08","passed","2026-12-08","","test_RTP_send_MOCK_V2","",""
